@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Borrow Book - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Borrow a Book</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Borrow Book Form</h5>
+            </div>
+            <div class="card-body">
+                {% if books and borrowers %}
+                <form method="POST" action="{{ url_for('borrow_book') }}">
+                    <div class="mb-3">
+                        <label for="book_id" class="form-label">Select Book *</label>
+                        <select class="form-select" id="book_id" name="book_id" required>
+                            <option value="">Choose a book...</option>
+                            {% for book in books %}
+                            <option value="{{ book.id }}">{{ book.title }} by {{ book.author }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="borrower_id" class="form-label">Select Borrower *</label>
+                        <select class="form-select" id="borrower_id" name="borrower_id" required>
+                            <option value="">Choose a borrower...</option>
+                            {% for borrower in borrowers %}
+                            <option value="{{ borrower.id }}">{{ borrower.name }} ({{ borrower.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="due_date" class="form-label">Due Date *</label>
+                        <input type="date" class="form-control" id="due_date" name="due_date" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle me-2"></i>Borrow Book
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning" role="alert">
+                    <h6 class="alert-heading">Cannot Process Borrowing</h6>
+                    {% if not books %}
+                    <p>No books are available for borrowing. Please add some books first.</p>
+                    <a href="{{ url_for('books') }}" class="btn btn-warning btn-sm">Manage Books</a>
+                    {% endif %}
+                    {% if not borrowers %}
+                    <p>No borrowers are registered. Please add some borrowers first.</p>
+                    <a href="{{ url_for('borrowers') }}" class="btn btn-warning btn-sm">Manage Borrowers</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Quick Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Available Books:</strong>
+                    <span class="badge bg-success">{{ books|length }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Registered Borrowers:</strong>
+                    <span class="badge bg-info">{{ borrowers|length }}</span>
+                </div>
+                <hr>
+                <h6>Borrowing Rules:</h6>
+                <ul class="small text-muted">
+                    <li>Books can be borrowed for up to 2 weeks</li>
+                    <li>Late returns may incur penalties</li>
+                    <li>Only one copy per borrower at a time</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Set default due date to 2 weeks from today
+    document.addEventListener('DOMContentLoaded', function() {
+        const dueDateInput = document.getElementById('due_date');
+        const today = new Date();
+        today.setDate(today.getDate() + 14); // Add 14 days
+        dueDateInput.value = today.toISOString().split('T')[0];
+        dueDateInput.min = new Date().toISOString().split('T')[0]; // Prevent past dates
+    });
+</script>
+{% endblock %}

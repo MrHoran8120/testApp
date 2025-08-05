@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Borrowers - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Borrowers Management</h1>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBorrowerModal">
+                <i class="bi bi-plus-circle me-2"></i>Add New Borrower
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Borrowers List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">All Borrowers</h5>
+            </div>
+            <div class="card-body">
+                {% if borrowers %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Registered Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for borrower in borrowers %}
+                            <tr>
+                                <td>{{ borrower.id }}</td>
+                                <td>{{ borrower.name }}</td>
+                                <td>{{ borrower.email }}</td>
+                                <td>{{ borrower.phone or 'N/A' }}</td>
+                                <td>{{ borrower.created_at[:10] if borrower.created_at else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No borrowers found. Add some borrowers to get started!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Borrower Modal -->
+<div class="modal fade" id="addBorrowerModal" tabindex="-1" aria-labelledby="addBorrowerModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addBorrowerModalLabel">Add New Borrower</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_borrower') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Optional">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Borrower</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
